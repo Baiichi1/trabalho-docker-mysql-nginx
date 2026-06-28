@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro de Usuarios</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Cadastro de Usuarios</h1>
+    <p class="subtitle">API + MySQL + Nginx + Docker Compose</p>
+
+    <form id="form-usuario">
+      <label for="name">Nome</label>
+      <input type="text" id="name" name="name" placeholder="Nome completo" required />
+
+      <label for="email">E-mail</label>
+      <input type="email" id="email" name="email" placeholder="email@exemplo.com" required />
+
+      <button type="submit">Cadastrar</button>
+    </form>
+
+    <p id="mensagem"></p>
+
+    <h2>Usuarios cadastrados</h2>
+    <table id="tabela-usuarios">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nome</th>
+          <th>E-mail</th>
+          <th>Criado em</th>
+        </tr>
+      </thead>
+      <tbody id="tabela-corpo">
+        <!-- preenchido via JavaScript -->
+      </tbody>
+    </table>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

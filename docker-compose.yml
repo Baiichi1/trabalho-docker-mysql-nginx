@@ -1,0 +1,62 @@
+version: "3.9"
+
+services:
+
+  # R2 - Banco de dados relacional em container
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: usuarios_db
+      MYSQL_USER: app_user
+      MYSQL_PASSWORD: app_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - app_network
+    # Porta 3306 NAO e publicada para o host de proposito: o banco so deve
+    # ser acessivel pelos outros containers da rede interna (app_network).
+
+  # R1 - API backend com cadastro e listagem de usuarios
+  api:
+    build: ./backend
+    container_name: api_backend
+    restart: unless-stopped
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: app_user
+      DB_PASSWORD: app_password
+      DB_NAME: usuarios_db
+      PORT: 3000
+    depends_on:
+      - mysql
+    networks:
+      - app_network
+    # Porta 3000 nao precisa ser publicada no host: o Nginx acessa a API
+    # diretamente pela rede interna (http://api:3000).
+
+  # R4/R3 - Nginx como proxy reverso, servindo o front-end e redirecionando /api
+  nginx:
+    image: nginx:alpine
+    container_name: nginx_proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - api
+    networks:
+      - app_network
+
+networks:
+  app_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
